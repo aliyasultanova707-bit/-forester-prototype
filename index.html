@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ЛК Forester — Прототип</title>
+  <style>
+    :root {
+      --bg:    #0A0A0A;
+      --surf:  #141414;
+      --elev:  #1C1C1C;
+      --inp:   #222222;
+      --brd:   #2A2A2A;
+      --brd-m: #383838;
+      --t1: #FFFFFF;
+      --t2: #9B9B9B;
+      --t3: #555555;
+      --green:  #3DD68C;
+      --orange: #F97316;
+      --yellow: #EAB308;
+      --gray:   #6B7280;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ── PAGE ── */
+    body {
+      background: #070707;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 24px 60px;
+    }
+    .proto-tag {
+      font-size: 10px; color: var(--t3);
+      text-transform: uppercase; letter-spacing: 1.8px;
+      margin-bottom: 22px; align-self: flex-start;
+      max-width: 1200px; width: 100%;
+    }
+    .page-wrap {
+      display: flex;
+      flex-direction: row;
+      gap: 52px;
+      align-items: flex-start;
+      max-width: 1200px;
+      width: 100%;
+    }
+    .phone-side { flex-shrink: 0; }
+    .tech-side  { flex: 1; min-width: 0; padding-top: 8px; }
+
+    /* ── DEVICE ── */
+    .device {
+      width: 393px;
+      background: #111;
+      border-radius: 56px;
+      padding: 13px;
+      box-shadow:
+        0 0 0 1px #2C2C2C,
+        0 0 0 3px #0D0D0D,
+        0 0 0 5px #1E1E1E,
+        0 50px 100px rgba(0,0,0,.95),
+        0 12px 32px rgba(0,0,0,.5);
+      position: relative;
+    }
+    .device::before {
+      content:''; position:absolute; left:-4px; top:116px;
+      width:4px; height:32px; background:#1C1C1C; border-radius:4px 0 0 4px;
+      box-shadow: 0 48px 0 #1C1C1C, 0 90px 0 #1C1C1C;
+    }
+    .device::after {
+      content:''; position:absolute; right:-4px; top:160px;
+      width:4px; height:60px; background:#1C1C1C; border-radius:0 4px 4px 0;
+    }
+    .device-inner {
+      border-radius:44px; overflow:hidden;
+      background:var(--bg); display:flex; flex-direction:column; height:844px;
+      /* ── Светлая тема телефона ── */
+      --bg:    #F2F2F7;
+      --surf:  #FFFFFF;
+      --elev:  #EBEBF0;
+      --inp:   #FFFFFF;
+      --brd:   #E5E5EA;
+      --brd-m: #D1D1D6;
+      --t1:    #1C1C1E;
+      --t2:    #636366;
+      --t3:    #8E8E93;
+      --pink:  #E5097F;
+      --pink-dim: rgba(229,9,127,.10);
+      --amber: #FF6B00;
+      --green-ios: #34C759;
+      color: var(--t1);
+    }
+    .statusbar {
+      flex-shrink:0; background:var(--bg);
+      padding:16px 28px 8px;
+      display:flex; justify-content:space-between; align-items:center;
+      position:relative; z-index:20;
+    }
+    .sb-time { font-size:15px; font-weight:700; color:var(--t1); }
+    .sb-r { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--t1); }
+    .notch {
+      position:absolute; top:12px; left:50%; transform:translateX(-50%);
+      width:126px; height:37px; background:#000; border-radius:22px; z-index:30;
+    }
+    .screen-area {
+      flex:1; overflow-y:auto; overflow-x:hidden;
+      scrollbar-width:none; -ms-overflow-style:none;
+      display:flex; flex-direction:column;
+    }
+    .screen-area::-webkit-scrollbar { display:none; }
+    .no-sb { scrollbar-width:none; -ms-overflow-style:none; }
+    .no-sb::-webkit-scrollbar { display:none; }
+    .home-bar {
+      flex-shrink:0; height:36px; background:var(--bg);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .home-bar::after {
+      content:''; width:134px; height:5px;
+      background:rgba(0,0,0,.18); border-radius:3px;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display:none; min-height:100%; flex-direction:column; }
+    .screen.active { display:flex; }
+
+    /* ── MOBILE NAV ── */
+    .mob-nav {
+      display:flex; align-items:center; padding:8px 8px 6px;
+      position:sticky; top:0; z-index:10;
+      background:var(--bg); border-bottom:1px solid var(--brd);
+    }
+    .nav-back {
+      display:flex; align-items:center; justify-content:center;
+      width:40px; height:40px; background:none; border:none;
+      color:var(--t1); font-size:32px; line-height:1;
+      cursor:pointer; flex-shrink:0; padding-bottom:2px;
+    }
+    .nav-title { flex:1; text-align:center; font-size:16px; font-weight:700; color:var(--t1); }
+    .nav-ph { width:40px; flex-shrink:0; }
+
+    /* ── SHARED ── */
+    .pad { padding:14px 16px 48px; }
+    .sec-lbl { font-size:11px; font-weight:700; color:var(--t3); text-transform:uppercase; letter-spacing:.5px; margin:16px 0 8px; }
+    .btn { display:flex; align-items:center; justify-content:center; width:100%; padding:15px; border-radius:14px; font-size:15px; font-weight:700; cursor:pointer; border:none; transition:all .15s; font-family:inherit; }
+    .btn-p { background:var(--t1); color:var(--bg); }
+    .btn-p:hover { background:#E8E8E8; }
+    .btn-s { background:var(--elev); color:var(--t2); border:1px solid var(--brd-m); }
+    .btn-s:hover { background:#242424; color:var(--t1); }
+    .bstack { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
+    .stat-ico { width:72px; height:72px; border-radius:24px; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; margin:4px auto 18px; }
+    .i-g  { background:rgba(61,214,140,.1);  border:1px solid rgba(61,214,140,.25);  color:var(--green); }
+    .i-o  { background:rgba(249,115,22,.1);  border:1px solid rgba(249,115,22,.25);  color:var(--orange); }
+    .i-y  { background:rgba(234,179,8,.1);   border:1px solid rgba(234,179,8,.25);   color:var(--yellow); }
+    .i-gr { background:rgba(107,114,128,.1); border:1px solid rgba(107,114,128,.25); color:var(--gray); }
+    .stat-h { font-size:20px; font-weight:800; text-align:center; color:var(--t1); margin-bottom:8px; line-height:1.3; }
+    .stat-s { font-size:13px; color:var(--t2); text-align:center; line-height:1.65; }
+    .card { background:var(--surf); border:1px solid var(--brd); border-radius:18px; padding:20px; margin-bottom:12px; }
+    .info-blk { background:var(--elev); border:1px solid var(--brd); border-radius:14px; padding:2px 16px; margin-top:16px; }
+    .info-row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--brd); }
+    .info-row:last-child { border-bottom:none; }
+    .i-lbl { font-size:13px; color:var(--t3); }
+    .i-val { font-size:13px; font-weight:600; color:var(--t1); font-family:monospace; letter-spacing:.3px; }
+    .i-val.g { color:var(--green); font-family:inherit; }
+    .fld { margin-bottom:14px; }
+    .flbl { font-size:11px; color:var(--t3); text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+    .finp { width:100%; background:var(--inp); border:1px solid var(--brd-m); border-radius:12px; padding:13px 14px; font-size:15px; color:var(--t1); font-family:inherit; transition:border-color .15s; }
+    .finp:focus { outline:none; border-color:#555; }
+    .finp[readonly] { color:var(--t2); border-color:var(--brd); cursor:default; }
+    .finp.mono { font-family:monospace; letter-spacing:.4px; }
+    textarea.finp { resize:none; height:86px; line-height:1.55; }
+    .fhint { font-size:11px; color:var(--t3); margin-top:4px; }
+    .fopt { font-weight:400; text-transform:none; letter-spacing:0; }
+
+    /* demo */
+    .demo-wrap { border-top:1px dashed var(--brd-m); padding:16px 0 0; margin-top:4px; }
+    .demo-ttl { font-size:10px; color:var(--t3); text-transform:uppercase; letter-spacing:1.2px; text-align:center; margin-bottom:10px; }
+    .demo-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .db { padding:12px 11px; border-radius:12px; border:1px solid transparent; background:none; cursor:pointer; text-align:left; transition:all .15s; font-family:inherit; }
+    .dc { font-size:9px; font-family:monospace; letter-spacing:.3px; display:block; margin-bottom:3px; }
+    .dn { font-size:12px; font-weight:600; }
+    .db-g  { background:rgba(61,214,140,.08); border-color:rgba(61,214,140,.2);  color:var(--green); }
+    .db-g:hover  { background:rgba(61,214,140,.15); }
+    .db-o  { background:rgba(249,115,22,.08);  border-color:rgba(249,115,22,.2);  color:var(--orange); }
+    .db-o:hover  { background:rgba(249,115,22,.15); }
+    .db-y  { background:rgba(234,179,8,.08);   border-color:rgba(234,179,8,.2);   color:var(--yellow); }
+    .db-y:hover  { background:rgba(234,179,8,.15); }
+    .db-gr { background:rgba(107,114,128,.08); border-color:rgba(107,114,128,.2); color:var(--gray); }
+    .db-gr:hover { background:rgba(107,114,128,.15); }
+
+    /* screen 1 */
+    .ob-hd { background:var(--surf); border-bottom:1px solid var(--brd); padding:14px 16px 18px; }
+    .ob-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+    .ob-logo { font-size:20px; font-weight:800; letter-spacing:-.5px; }
+    .ob-logo em { font-style:normal; color:var(--t2); font-weight:400; }
+    .ob-ava { width:36px; height:36px; border-radius:50%; background:var(--elev); border:1px solid var(--brd-m); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:var(--t2); }
+    .ob-hello { font-size:13px; color:var(--t2); }
+    .ob-hello strong { color:var(--t1); }
+    .bal-card { background:var(--surf); border:1px solid var(--brd); border-radius:18px; padding:18px; margin-bottom:12px; }
+    .bal-lbl { font-size:11px; color:var(--t3); text-transform:uppercase; letter-spacing:.6px; margin-bottom:5px; }
+    .bal-val { font-size:34px; font-weight:800; letter-spacing:-1.5px; }
+    .bal-cur { font-size:18px; font-weight:500; color:var(--t2); }
+    .bal-sub { font-size:12px; color:var(--t3); margin-top:4px; }
+    .bal-sub span { color:var(--green); }
+    .qs-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .qs-card { background:var(--surf); border:1px solid var(--brd); border-radius:14px; padding:13px 8px; text-align:center; }
+    .qs-ico { font-size:22px; margin-bottom:6px; }
+    .qs-nm  { font-size:11px; font-weight:600; color:var(--t2); }
+    .f-btn { width:100%; background:var(--surf); border:1px solid var(--brd-m); border-radius:18px; padding:18px; cursor:pointer; text-align:left; position:relative; overflow:hidden; transition:border-color .2s,background .2s; }
+    .f-btn:hover { border-color:#C7C7CC; background:#F5F5F5; }
+    .f-btn::after { content:'🌲'; position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:52px; opacity:.06; pointer-events:none; }
+    .f-chip { display:inline-block; background:var(--elev); border:1px solid var(--brd-m); color:var(--t2); font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.8px; padding:3px 10px; border-radius:20px; margin-bottom:8px; }
+    .f-title { font-size:17px; font-weight:800; margin-bottom:3px; }
+    .f-desc  { font-size:13px; color:var(--t2); margin-bottom:14px; }
+    .f-cta { display:inline-flex; align-items:center; background:var(--t1); color:var(--bg); font-size:13px; font-weight:700; padding:8px 16px; border-radius:20px; }
+
+    /* screen 2 - check */
+    .check-body { padding:32px 16px 0; text-align:center; }
+    .ck-ico { width:64px; height:64px; border-radius:20px; background:var(--elev); border:1px solid var(--brd-m); display:flex; align-items:center; justify-content:center; font-size:28px; margin:0 auto 16px; }
+    .ck-h { font-size:20px; font-weight:800; margin-bottom:6px; }
+    .ck-s { font-size:13px; color:var(--t2); line-height:1.6; margin-bottom:20px; }
+    .ck-inn { background:var(--surf); border:1px solid var(--brd); border-radius:14px; padding:13px 16px; margin-bottom:24px; text-align:left; }
+    .inn-lbl { font-size:10px; color:var(--t3); text-transform:uppercase; letter-spacing:.5px; margin-bottom:3px; }
+    .inn-val { font-size:15px; font-weight:700; font-family:monospace; letter-spacing:.5px; }
+    .inn-src { font-size:11px; color:var(--t3); margin-top:2px; }
+    .spinner { width:28px; height:28px; border:2.5px solid var(--brd-m); border-top-color:var(--t2); border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 8px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .spin-t { font-size:12px; color:var(--t3); }
+    .spin-t::after { content:''; animation:dots 1.5s steps(3,end) infinite; }
+    @keyframes dots { 0%{content:''} 33%{content:'.'} 66%{content:'..'} 100%{content:'...'} }
+
+    /* screen 7 - success */
+    .succ-body { min-height:640px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 20px; text-align:center; }
+    .succ-ico { width:80px; height:80px; border-radius:24px; background:rgba(61,214,140,.1); border:1px solid rgba(61,214,140,.2); display:flex; align-items:center; justify-content:center; font-size:32px; color:var(--green); font-weight:800; margin-bottom:24px; }
+    .succ-h { font-size:24px; font-weight:800; margin-bottom:10px; }
+    .succ-s { font-size:14px; color:var(--t2); line-height:1.65; margin-bottom:36px; }
+
+    /* ── NEW: ЛК Forester components ── */
+    .bnav {
+      background:rgba(255,255,255,.96);
+      backdrop-filter:blur(20px);
+      border-top:1px solid rgba(0,0,0,.08);
+      display:flex;
+      align-items:flex-start;
+      padding:8px 0 22px;
+      flex-shrink:0;
+    }
+    .bnav-item {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:3px;
+      padding-top:3px;
+      cursor:pointer;
+    }
+    .bnav-lbl {
+      font-size:10px;
+      font-weight:500;
+      color:#8E8E93;
+    }
+    .bnav-item.bna .bnav-lbl {
+      color:var(--pink);
+      font-weight:700;
+    }
+    .bnav-qr {
+      width:48px;
+      height:48px;
+      border-radius:24px;
+      background:linear-gradient(135deg,var(--pink),#FF5BAA);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 4px 16px rgba(229,9,127,.35);
+      transform:translateY(-8px);
+      color:#fff;
+      font-size:11px;
+      font-weight:700;
+    }
+    .tabs-bar {
+      display:flex;
+      background:var(--surf);
+      border-bottom:1px solid var(--brd);
+      flex-shrink:0;
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    .tab {
+      flex:1;
+      padding:11px 0;
+      text-align:center;
+      font-size:15px;
+      font-weight:500;
+      color:var(--t3);
+      cursor:pointer;
+      border-bottom:2.5px solid transparent;
+    }
+    .tab.ta {
+      color:var(--pink);
+      border-bottom-color:var(--pink);
+      font-weight:700;
+    }
+    .tab-bdg {
+      display:inline-flex;
+      background:#FF3B30;
+      color:#fff;
+      font-size:11px;
+      font-weight:700;
+      border-radius:10px;
+      padding:1px 6px;
+      margin-left:4px;
+      vertical-align:middle;
+    }
+    .oc {
+      background:var(--surf);
+      border-radius:16px;
+      padding:14px;
+      margin-bottom:8px;
+      cursor:pointer;
+      box-shadow:0 1px 6px rgba(0,0,0,.07);
+      border-left:4px solid transparent;
+    }
+    .oc.oca { border-left-color:var(--amber); }
+    .oc-top {
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      margin-bottom:8px;
+    }
+    .oc-num { font-size:15px; font-weight:700; color:var(--t1); }
+    .oc-date { font-size:12px; color:var(--t3); margin-top:2px; }
+    .oc-bot {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .oc-meta { font-size:13px; color:var(--t2); }
+    .oc-amt { font-size:17px; font-weight:700; color:var(--t1); }
+    .oc-act {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-top:10px;
+      padding-top:10px;
+      border-top:1px solid var(--bg);
+    }
+    .oc-act-info { font-size:13px; color:var(--amber); font-weight:500; }
+    .bdg {
+      display:inline-flex;
+      align-items:center;
+      padding:3px 9px;
+      border-radius:8px;
+      font-size:11px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .b-wait    { background:#FFF3CD; color:#856404; }
+    .b-proc    { background:#E3F2FD; color:#1565C0; }
+    .b-ship    { background:#E8F4FD; color:#1976D2; }
+    .b-deliv   { background:#E8F5E9; color:#2E7D32; }
+    .b-cancel  { background:#FFEBEE; color:#C62828; }
+    .b-partpay { background:#FFF3CD; color:#856404; }
+    .b-fullpay { background:#E8F5E9; color:#2E7D32; }
+    .pnk-btn {
+      background:var(--pink);
+      color:#fff;
+      border:none;
+      border-radius:10px;
+      padding:9px 16px;
+      font-size:13px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .amb-btn {
+      background:var(--amber);
+      color:#fff;
+      border:none;
+      border-radius:10px;
+      padding:9px 16px;
+      font-size:13px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .tl-item {
+      display:flex;
+      gap:12px;
+      padding-bottom:14px;
+    }
+    .tl-left {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      width:24px;
+      flex-shrink:0;
+    }
+    .tl-dot {
+      width:24px;
+      height:24px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:11px;
+      flex-shrink:0;
+    }
+    .tl-dot.done { background:var(--green-ios); color:#fff; }
+    .tl-dot.curr { background:var(--pink); color:#fff; box-shadow:0 0 0 4px var(--pink-dim); }
+    .tl-dot.fut  { background:#E5E5EA; color:var(--t3); }
+    .tl-line { width:2px; flex:1; margin-top:2px; min-height:10px; }
+    .tl-line.done { background:var(--green-ios); }
+    .tl-line.fut  { background:#E5E5EA; }
+    .tl-cont { flex:1; padding-top:2px; }
+    .tl-name { font-size:14px; font-weight:600; color:var(--t1); }
+    .tl-name.fut { color:var(--t3); font-weight:400; }
+    .tl-date { font-size:12px; color:var(--t3); margin-top:2px; }
+    .irow {
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      padding:11px 16px;
+      border-bottom:1px solid var(--bg);
+      gap:8px;
+    }
+    .irow:last-child { border-bottom:none; }
+    .irow-name { font-size:14px; color:var(--t1); flex:1; line-height:1.4; }
+    .irow-sub  { font-size:12px; color:var(--t3); margin-top:2px; }
+    .irow-price { font-size:14px; font-weight:700; color:var(--t1); text-align:right; white-space:nowrap; }
+    .irow-qty  { font-size:12px; color:var(--t3); text-align:right; margin-top:2px; }
+    .grp-lbl {
+      font-size:12px;
+      font-weight:700;
+      color:var(--t3);
+      text-transform:uppercase;
+      letter-spacing:.5px;
+      margin:14px 0 6px;
+    }
+    .pay-blk { border-radius:16px; overflow:hidden; margin-bottom:10px; }
+    .pay-blk.amber { background:#FFF8E1; border:1px solid #FFD54F; }
+    .pay-blk.green { background:#E8F5E9; border:1px solid #A5D6A7; }
+    .pay-inner { padding:14px 16px; }
+    .pay-warn { font-size:13px; color:#856404; font-weight:500; margin-bottom:10px; }
+    .pay-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .pay-lbl { font-size:14px; color:var(--t2); }
+    .pay-val { font-size:14px; font-weight:600; color:var(--t1); }
+    .pay-val.big { font-size:22px; font-weight:800; letter-spacing:-.5px; }
+    .pay-val.red { color:#FF3B30; }
+    .section-card {
+      background:var(--surf);
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:0 1px 6px rgba(0,0,0,.07);
+      margin-bottom:10px;
+    }
+    .section-lbl {
+      font-size:12px;
+      font-weight:600;
+      color:var(--t3);
+      text-transform:uppercase;
+      letter-spacing:.5px;
+      padding:12px 16px 0;
+    }
+    .det-nav {
+      background:var(--surf);
+      border-bottom:1px solid var(--brd);
+      padding:10px 16px 12px;
+      position:sticky;
+      top:0;
+      z-index:10;
+      flex-shrink:0;
+    }
+    .det-back {
+      display:flex;
+      align-items:center;
+      gap:3px;
+      color:var(--pink);
+      font-size:15px;
+      font-weight:600;
+      cursor:pointer;
+      border:none;
+      background:none;
+      margin-bottom:8px;
+    }
+
+    /* ══════════════════════════════════════
+       TECH PANEL
+    ══════════════════════════════════════ */
+    .tp-section { display:none; }
+    .tp-section.active { display:block; }
+
+    .tp-ey  { font-size:11px; color:var(--t3); text-transform:uppercase; letter-spacing:1.2px; margin-bottom:4px; }
+    .tp-h1  { font-size:22px; font-weight:800; color:var(--t1); margin-bottom:4px; line-height:1.25; }
+    .tp-sub { font-size:14px; color:var(--t2); margin-bottom:24px; line-height:1.6; }
+
+    /* plain language block */
+    .pe {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+    }
+    .pe-lbl {
+      font-size: 10px; font-weight: 700; color: var(--t3);
+      text-transform: uppercase; letter-spacing: 1.2px;
+      margin-bottom: 7px;
+    }
+    .pe-txt { font-size: 13px; color: #B0B0B0; line-height: 1.7; }
+
+    /* play button */
+    .play-btn { display:inline-flex; align-items:center; gap:8px; background:var(--t1); color:var(--bg); border:none; border-radius:10px; padding:11px 22px; font-size:13px; font-weight:800; cursor:pointer; margin-bottom:28px; transition:background .15s,transform .1s; font-family:inherit; }
+    .play-btn:hover { background:#E5E5E5; transform:translateY(-1px); }
+
+    /* flow diagram */
+    .flow { display:flex; flex-direction:column; }
+    .step { display:flex; gap:14px; opacity:.2; transition:opacity .35s ease,transform .35s ease; }
+    .step.highlight { opacity:1; transform:translateX(4px); }
+    .step.done { opacity:.7; }
+    .step-l { display:flex; flex-direction:column; align-items:center; width:44px; flex-shrink:0; }
+    .step-ico { width:44px; height:44px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:20px; background:var(--elev); border:2px solid var(--brd); transition:all .3s; flex-shrink:0; }
+    .step.highlight .step-ico { border-color:var(--hi-border,#555); box-shadow:0 0 0 4px var(--hi-glow,rgba(255,255,255,.05)); }
+    .step-wire { width:2px; flex:1; min-height:18px; background:var(--brd); margin:4px 0; position:relative; overflow:hidden; }
+    .step-wire.flowing::after { content:''; position:absolute; top:0; left:0; right:0; height:100%; background:linear-gradient(to bottom,transparent,var(--t2),transparent); animation:wf .7s ease forwards; }
+    @keyframes wf { from{top:-100%} to{top:100%} }
+    .step-b { flex:1; padding-bottom:10px; }
+    .step-card { background:var(--surf); border:1px solid var(--brd); border-radius:13px; padding:14px 16px; transition:all .3s; }
+    .step.highlight .step-card { border-color:var(--hi-border,#444); background:var(--elev); box-shadow:0 4px 24px rgba(0,0,0,.4); }
+    .step-nm { font-size:13px; font-weight:800; color:var(--t1); margin-bottom:5px; }
+    .step-ul { list-style:none; }
+    .step-ul li { font-size:12px; color:var(--t2); line-height:1.55; padding-left:14px; position:relative; }
+    .step-ul li::before { content:'→'; position:absolute; left:0; color:var(--t3); font-size:10px; top:4px; }
+    .s-mob  { --hi-border:#666;    --hi-glow:rgba(255,255,255,.06); }
+    .s-back { --hi-border:#7C5CBF; --hi-glow:rgba(124,92,191,.1); }
+    .s-gw   { --hi-border:#4A80C4; --hi-glow:rgba(74,128,196,.1); }
+    .s-fapi { --hi-border:#2A9D8F; --hi-glow:rgba(42,157,143,.1); }
+    .s-1c   { --hi-border:#3A9E63; --hi-glow:rgba(58,158,99,.1); }
+    .s-resp { --hi-border:#888;    --hi-glow:rgba(255,255,255,.05); }
+    .mono-tag { font-family:monospace; background:var(--inp); border-radius:4px; padding:1px 6px; font-size:11px; color:var(--t2); }
+
+    /* response cards */
+    .rc-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:20px; }
+    .rc { border-radius:11px; padding:12px 13px; background:var(--elev); border-left:3px solid transparent; }
+    .rc-code { font-size:11px; font-weight:800; font-family:monospace; letter-spacing:.3px; margin-bottom:4px; }
+    .rc-desc { font-size:11px; color:var(--t2); line-height:1.4; }
+    .rc-g { border-color:var(--green); }  .rc-g .rc-code { color:var(--green); }
+    .rc-o { border-color:var(--orange); } .rc-o .rc-code { color:var(--orange); }
+    .rc-y { border-color:var(--yellow); } .rc-y .rc-code { color:var(--yellow); }
+    .rc-gr{ border-color:var(--gray); }   .rc-gr .rc-code { color:var(--gray); }
+
+    /* JSON / code block */
+    .code-blk {
+      background:var(--elev); border:1px solid var(--brd); border-radius:12px;
+      padding:14px 16px; font-family:monospace; font-size:12px;
+      line-height:1.8; color:var(--t2); margin:12px 0; overflow-x:auto;
+    }
+    .ck  { color:#9CDCFE; }
+    .cv  { color:#CE9178; }
+    .cg  { color:var(--green); }
+    .co  { color:var(--orange); }
+    .cy  { color:var(--yellow); }
+    .cgr { color:var(--gray); }
+    .cn  { color:#B5CEA8; }
+
+    /* API badge */
+    .api-badge { display:inline-flex; align-items:center; gap:10px; background:var(--elev); border:1px solid var(--brd); border-radius:10px; padding:10px 14px; margin-bottom:16px; }
+    .api-m { font-size:11px; font-weight:800; font-family:monospace; background:rgba(61,214,140,.1); color:var(--green); padding:3px 8px; border-radius:5px; }
+    .api-m.post { background:rgba(249,115,22,.1); color:var(--orange); }
+    .api-p { font-size:12px; font-family:monospace; color:var(--t2); }
+
+    /* flow map (screen 1 panel) */
+    .flow-map { display:flex; flex-direction:column; gap:8px; }
+    .fm-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .fm-node {
+      display:inline-flex; align-items:center; gap:6px;
+      background:var(--surf); border:1px solid var(--brd); border-radius:10px;
+      padding:8px 12px; font-size:12px; font-weight:600; color:var(--t2);
+      cursor:pointer; transition:all .15s;
+    }
+    .fm-node:hover { border-color:var(--brd-m); color:var(--t1); }
+    .fm-node.active-node { border-color:var(--brd-m); color:var(--t1); background:var(--elev); }
+    .fm-arr { color:var(--t3); font-size:14px; }
+    .fm-node-g  { border-left:3px solid var(--green); }
+    .fm-node-o  { border-left:3px solid var(--orange); }
+    .fm-node-y  { border-left:3px solid var(--yellow); }
+    .fm-node-gr { border-left:3px solid var(--gray); }
+
+    /* tp info row */
+    .tp-info-blk { background:var(--elev); border:1px solid var(--brd); border-radius:14px; padding:2px 16px; margin:12px 0; }
+    .tp-info-row { display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid var(--brd); }
+    .tp-info-row:last-child { border-bottom:none; }
+    .tp-il { font-size:12px; color:var(--t3); }
+    .tp-iv { font-size:12px; font-weight:600; color:var(--t1); font-family:monospace; }
+    .tp-iv.g  { color:var(--green); font-family:inherit; }
+    .tp-iv.o  { color:var(--orange); font-family:inherit; }
+    .tp-iv.y  { color:var(--yellow); font-family:inherit; }
+    .tp-iv.gr { color:var(--gray); font-family:inherit; }
+
+    /* status pill */
+    .status-pill {
+      display:inline-flex; align-items:center; gap:6px;
+      border-radius:20px; padding:5px 14px;
+      font-size:12px; font-weight:700; margin-bottom:20px;
+    }
+    .pill-g  { background:rgba(61,214,140,.1);  border:1px solid rgba(61,214,140,.25);  color:var(--green); }
+    .pill-o  { background:rgba(249,115,22,.1);  border:1px solid rgba(249,115,22,.25);  color:var(--orange); }
+    .pill-y  { background:rgba(234,179,8,.1);   border:1px solid rgba(234,179,8,.25);   color:var(--yellow); }
+    .pill-gr { background:rgba(107,114,128,.1); border:1px solid rgba(107,114,128,.25); color:var(--gray); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 980px) {
+      .page-wrap { flex-direction:column; align-items:center; gap:36px; }
+      .tech-side { max-width:540px; width:100%; }
+    }
+    @media (max-width: 430px) {
+      body { padding:0; background:var(--bg); }
+      .proto-tag, .tech-side { display:none; }
+      .device { width:100%; border-radius:0; padding:0; box-shadow:none; }
+      .device::before, .device::after { display:none; }
+      .device-inner { border-radius:0; height:100dvh; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="proto-tag">ЛК Forester × O!Business · Прототип · кликабельный</div>
+
+<div class="page-wrap">
+
+  <!-- ══════════════════════════════════════
+       ТЕЛЕФОН
+  ══════════════════════════════════════ -->
+  <div class="phone-side">
+    <div class="device">
+      <div class="device-inner">
+        <div class="statusbar">
+          <span class="sb-time">9:41</span>
+          <div class="sb-r"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+        </div>
+        <div class="notch"></div>
+        <div class="screen-area">
+
+          <!-- S1: O!Business -->
+          <div id="s1" class="screen active">
+            <div class="ob-hd">
+              <div class="ob-row">
+                <div class="ob-logo">O!<em>Business</em></div>
+                <div class="ob-ava">АИ</div>
+              </div>
+              <div class="ob-hello">Добрый день, <strong>Алматек Иванов</strong></div>
+            </div>
+            <div class="pad">
+              <div class="bal-card">
+                <div class="bal-lbl">Расчётный счёт · KGS0012</div>
+                <div class="bal-val">124 580 <span class="bal-cur">KGS</span></div>
+                <div class="bal-sub"><span>↑ +12 400</span>&ensp;поступило сегодня</div>
+              </div>
+              <div class="sec-lbl">Быстрые действия</div>
+              <div class="qs-grid" style="margin-bottom:16px;">
+                <div class="qs-card"><div class="qs-ico">💸</div><div class="qs-nm">Переводы</div></div>
+                <div class="qs-card"><div class="qs-ico">🧾</div><div class="qs-nm">Платежи</div></div>
+                <div class="qs-card"><div class="qs-ico">📊</div><div class="qs-nm">Выписка</div></div>
+              </div>
+              <div class="sec-lbl">Партнёрские сервисы</div>
+              <button class="f-btn" onclick="goTo('s2')">
+                <div class="f-chip">Партнёрский сервис</div>
+                <div class="f-title">Личный кабинет Forester</div>
+                <div class="f-desc">Каталог, заказы и бонусы</div>
+                <div class="f-cta">Открыть →</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- S2: Проверка ИНН -->
+          <div id="s2" class="screen">
+            <div class="mob-nav">
+              <button class="nav-back" onclick="goTo('s1')">‹</button>
+              <span class="nav-title">Forester</span>
+              <div class="nav-ph"></div>
+            </div>
+            <div class="pad">
+              <div class="check-body">
+                <div class="ck-ico">🌲</div>
+                <div class="ck-h">Проверяем доступ</div>
+                <div class="ck-s">Ищем ваш ИНН<br>в базе клиентов Forester</div>
+                <div class="ck-inn">
+                  <div class="inn-lbl">ИНН</div>
+                  <div class="inn-val">1234 5678 9012 34</div>
+                  <div class="inn-src">Из профиля O!Business · вводить не нужно</div>
+                </div>
+                <div class="spinner"></div>
+                <div class="spin-t">Запрос к Forester</div>
+              </div>
+              <div class="demo-wrap" style="margin-top:24px;">
+                <div class="demo-ttl">Симулировать ответ Forester</div>
+                <div class="demo-grid">
+                  <button class="db db-g" onclick="goTo('s3')"><span class="dc">FOUND_ACTIVE</span><span class="dn">Клиент найден</span></button>
+                  <button class="db db-o" onclick="goTo('s5')"><span class="dc">NOT_FOUND</span><span class="dn">Не найден</span></button>
+                  <button class="db db-y" onclick="goTo('s8')"><span class="dc">MISSING_INN</span><span class="dn">Нет ИНН</span></button>
+                  <button class="db db-gr" onclick="goTo('s9')"><span class="dc">TEMP_UNAVAILABLE</span><span class="dn">Недоступен</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- S3: FOUND_ACTIVE -->
+          <div id="s3" class="screen">
+            <div class="mob-nav">
+              <button class="nav-back" onclick="goTo('s2')">‹</button>
+              <span class="nav-title">Forester</span>
+              <div class="nav-ph"></div>
+            </div>
+            <div class="pad">
+              <div class="card" style="text-align:center;">
+                <div class="stat-ico i-g">✓</div>
+                <div class="stat-h">Вы есть в Forester</div>
+                <div class="stat-s">Мы нашли ваш ИНН в базе клиентов Forester.</div>
+                <div class="info-blk">
+                  <div class="info-row"><span class="i-lbl">ИНН</span><span class="i-val">1234 5678 9012 34</span></div>
+                  <div class="info-row"><span class="i-lbl">Статус клиента</span><span class="i-val g">● Активен</span></div>
+                </div>
+              </div>
+              <div class="bstack">
+                <button class="btn btn-p" onclick="goTo('s4')">Перейти в ЛК Forester →</button>
+                <button class="btn btn-s" onclick="goTo('s2')">Назад</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- S4: ЛК Forester (главная) -->
+          <div id="s4" class="screen">
+            <!-- Шапка -->
+            <div style="background:var(--surf);border-bottom:1px solid var(--brd);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;">
+              <div style="width:38px;height:38px;border-radius:19px;background:#E5E5EA;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#636366;flex-shrink:0;">СА</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">ИП Алматек Иванов</div>
+                <div style="font-size:11px;color:var(--t3);">Личный кабинет <span style="color:var(--pink);font-weight:600;">Forester</span></div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button style="width:34px;height:34px;border-radius:17px;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;">🔍</button>
+                <button style="width:34px;height:34px;border-radius:17px;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;">
+                  🔔
+                  <span style="position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--pink);border:2px solid white;"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Scrollable content -->
+            <div style="flex:1;overflow-y:auto;padding:14px 16px 20px;">
+
+              <!-- Бонусная карточка -->
+              <div style="background:linear-gradient(135deg,#E5097F,#b3005f);border-radius:20px;padding:14px;margin-bottom:14px;display:flex;align-items:flex-start;gap:12px;">
+                <div style="width:48px;height:48px;background:rgba(255,255,255,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">QR</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                    <span style="font-size:14px;font-weight:700;color:#fff;">Бонусы Forester</span>
+                    <span style="background:rgba(255,255,255,.20);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;">Скоро</span>
+                  </div>
+                  <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:-.5px;">0 баллов</div>
+                  <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:3px;">QR-код и баллы — 2-я итерация</div>
+                </div>
+              </div>
+
+              <!-- Каталог Forester -->
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span style="font-size:15px;font-weight:700;color:var(--t1);">Каталог Forester</span>
+                <button style="background:none;border:none;color:var(--pink);font-size:13px;font-weight:600;cursor:pointer;">Весь каталог</button>
+              </div>
+              <div class="no-sb" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;">
+                <div style="flex-shrink:0;width:78px;border-radius:20px;background:var(--surf);padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.07);">
+                  <span style="font-size:22px;">🥩</span>
+                  <span style="font-size:11px;font-weight:500;color:var(--t2);text-align:center;">Мясо</span>
+                </div>
+                <div style="flex-shrink:0;width:78px;border-radius:20px;background:var(--surf);padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.07);">
+                  <span style="font-size:22px;">🥤</span>
+                  <span style="font-size:11px;font-weight:500;color:var(--t2);text-align:center;">Напитки</span>
+                </div>
+                <div style="flex-shrink:0;width:78px;border-radius:20px;background:var(--surf);padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.07);">
+                  <span style="font-size:22px;">🥛</span>
+                  <span style="font-size:11px;font-weight:500;color:var(--t2);text-align:center;">Молочные</span>
+                </div>
+                <div style="flex-shrink:0;width:78px;border-radius:20px;background:var(--surf);padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.07);">
+                  <span style="font-size:22px;">🌾</span>
+                  <span style="font-size:11px;font-weight:500;color:var(--t2);text-align:center;">Бакалея</span>
+                </div>
+                <div style="flex-shrink:0;width:78px;border-radius:20px;background:var(--surf);padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.07);">
+                  <span style="font-size:22px;">🍫</span>
+                  <span style="font-size:11px;font-weight:500;color:var(--t2);text-align:center;">Снеки</span>
+                </div>
+                <div style="flex-shrink:0;width:78px;border-radius:20px;background:var(--surf);padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.07);">
+                  <span style="font-size:22px;">📦</span>
+                  <span style="font-size:11px;font-weight:500;color:var(--t2);text-align:center;">Прочее</span>
+                </div>
+              </div>
+
+              <!-- Баннеры -->
+              <div class="no-sb" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;">
+                <div style="flex-shrink:0;width:220px;height:100px;border-radius:16px;background:linear-gradient(135deg,#c0392b,#e74c3c);padding:14px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;">
+                  <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Акция</div>
+                  <div style="font-size:16px;font-weight:800;color:#fff;">-30% Скидки недели</div>
+                </div>
+                <div style="flex-shrink:0;width:220px;height:100px;border-radius:16px;background:linear-gradient(135deg,#2c2c3e,#1a1a2e);padding:14px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;">
+                  <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">NEW</div>
+                  <div style="font-size:16px;font-weight:800;color:#fff;">Новые позиции</div>
+                </div>
+              </div>
+
+              <!-- Заказы -->
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span style="font-size:15px;font-weight:700;color:var(--t1);">Заказы</span>
+                <button style="background:none;border:none;color:var(--pink);font-size:13px;font-weight:600;cursor:pointer;" onclick="goTo('s10')">Все заказы</button>
+              </div>
+
+              <!-- Приоритетный заказ -->
+              <div class="oc oca" onclick="goTo('s11')">
+                <div class="oc-top">
+                  <div>
+                    <div class="oc-num">№ 00123456</div>
+                    <div class="oc-date">10 мая 2026</div>
+                  </div>
+                  <span class="bdg b-wait">⏳ Ожидает оплаты</span>
+                </div>
+                <div class="oc-bot">
+                  <div class="oc-meta">12 товаров</div>
+                  <div class="oc-amt">24 500 KGS</div>
+                </div>
+                <div class="oc-act">
+                  <span class="oc-act-info">К оплате: 24 500 KGS</span>
+                  <button class="pnk-btn" onclick="event.stopPropagation();goTo('s11')">Оплатить</button>
+                </div>
+              </div>
+
+            </div><!-- /scrollable -->
+
+            <!-- Нижняя навигация -->
+            <div class="bnav">
+              <div class="bnav-item bna" onclick="goTo('s4')">
+                <span>🏠</span>
+                <span class="bnav-lbl">Главная</span>
+              </div>
+              <div class="bnav-item">
+                <span>🛍️</span>
+                <span class="bnav-lbl">Каталог</span>
+              </div>
+              <div class="bnav-item" style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                <div class="bnav-qr">QR</div>
+                <span class="bnav-lbl" style="margin-top:-4px;">QR</span>
+              </div>
+              <div class="bnav-item" onclick="goTo('s10')">
+                <span>📋</span>
+                <span class="bnav-lbl">Заказы</span>
+              </div>
+              <div class="bnav-item">
+                <span>👤</span>
+                <span class="bnav-lbl">Ещё</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- S5: NOT_FOUND -->
+          <div id="s5" class="screen">
+            <div class="mob-nav">
+              <button class="nav-back" onclick="goTo('s2')">‹</button>
+              <span class="nav-title">Forester</span>
+              <div class="nav-ph"></div>
+            </div>
+            <div class="pad">
+              <div class="card" style="text-align:center;">
+                <div class="stat-ico i-o">◎</div>
+                <div class="stat-h">Мы не нашли вас в Forester</div>
+                <div class="stat-s">Ваш ИНН не найден в базе клиентов Forester.<br><br>Вы можете оставить заявку, и представитель Forester свяжется с вами.</div>
+              </div>
+              <div class="bstack">
+                <button class="btn btn-p" onclick="goTo('s6')">Оставить заявку</button>
+                <button class="btn btn-s" onclick="goTo('s2')">Назад</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- S6: Форма -->
+          <div id="s6" class="screen">
+            <div class="mob-nav">
+              <button class="nav-back" onclick="goTo('s5')">‹</button>
+              <span class="nav-title">Заявка на доступ</span>
+              <div class="nav-ph"></div>
+            </div>
+            <div class="pad">
+              <div style="font-size:12px;color:var(--t3);margin-bottom:16px;">Данные заполнены из профиля O!Business</div>
+              <div class="fld"><div class="flbl">ИНН</div><input class="finp mono" type="text" value="12345678901234" readonly/><div class="fhint">Из профиля O!Business</div></div>
+              <div class="fld"><div class="flbl">Название ИП</div><input class="finp" type="text" value='ИП "Алматек Иванов"' readonly/></div>
+              <div class="fld"><div class="flbl">Телефон</div><input class="finp" type="text" value="+996 700 000 000" readonly/></div>
+              <div class="fld"><div class="flbl">Комментарий <span class="fopt">· необязательно</span></div><textarea class="finp" placeholder="Дополнительная информация..."></textarea></div>
+              <div class="bstack">
+                <button class="btn btn-p" onclick="goTo('s7')">Отправить заявку</button>
+                <button class="btn btn-s" onclick="goTo('s5')">Назад</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- S7: Успех -->
+          <div id="s7" class="screen">
+            <div class="mob-nav"><div class="nav-ph"></div><span class="nav-title">Forester</span><div class="nav-ph"></div></div>
+            <div class="succ-body">
+              <div class="succ-ico">✓</div>
+              <div class="succ-h">Заявка отправлена</div>
+              <div class="succ-s">Представитель Forester свяжется с вами после обработки заявки.</div>
+              <button class="btn btn-p" onclick="goTo('s1')">Вернуться в O!Business</button>
+            </div>
+          </div>
+
+          <!-- S8: MISSING_INN -->
+          <div id="s8" class="screen">
+            <div class="mob-nav">
+              <button class="nav-back" onclick="goTo('s2')">‹</button>
+              <span class="nav-title">Forester</span>
+              <div class="nav-ph"></div>
+            </div>
+            <div class="pad">
+              <div class="card" style="text-align:center;">
+                <div class="stat-ico i-y">!</div>
+                <div class="stat-h">Не удалось проверить доступ</div>
+                <div class="stat-s">В профиле O!Business отсутствует ИНН.<br><br>Добавьте ИНН в настройках профиля и попробуйте снова.</div>
+              </div>
+              <div class="bstack">
+                <button class="btn btn-p" onclick="goTo('s1')">Понятно</button>
+                <button class="btn btn-s" onclick="goTo('s2')">Назад</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- S9: TEMP_UNAVAILABLE -->
+          <div id="s9" class="screen">
+            <div class="mob-nav">
+              <button class="nav-back" onclick="goTo('s1')">‹</button>
+              <span class="nav-title">Forester</span>
+              <div class="nav-ph"></div>
+            </div>
+            <div class="pad">
+              <div class="card" style="text-align:center;">
+                <div class="stat-ico i-gr">—</div>
+                <div class="stat-h">Сервис Forester временно недоступен</div>
+                <div class="stat-s">Это техническая ошибка. Она не означает, что вас нет в базе.<br><br>Попробуйте снова через несколько минут.</div>
+              </div>
+              <div class="bstack">
+                <button class="btn btn-p" onclick="goTo('s2')">Повторить</button>
+                <button class="btn btn-s" onclick="goTo('s1')">Назад в O!Business</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- S10: Мои заказы -->
+          <div id="s10" class="screen">
+            <!-- Nav bar -->
+            <div class="det-nav">
+              <button class="det-back" onclick="goTo('s4')">‹ Forester</button>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:18px;font-weight:700;color:var(--t1);">Мои заказы</span>
+                <button style="width:34px;height:34px;border-radius:17px;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;">
+                  🔔
+                  <span style="position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--pink);border:2px solid white;"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs-bar">
+              <div class="tab ta" id="t10-act" onclick="switchTab10('act')">Активные <span class="tab-bdg">3</span></div>
+              <div class="tab" id="t10-all" onclick="switchTab10('all')">Все</div>
+            </div>
+
+            <!-- Content -->
+            <div style="flex:1;overflow-y:auto;padding:12px 16px 20px;">
+
+              <!-- Активные -->
+              <div id="t10-act-content">
+                <div class="grp-lbl">Требуют действия</div>
+                <div class="oc oca" onclick="goTo('s11')">
+                  <div class="oc-top">
+                    <div><div class="oc-num">№ 00123456</div><div class="oc-date">10 мая 2026</div></div>
+                    <div><span class="bdg b-wait">⏳ Ожидает оплаты</span></div>
+                  </div>
+                  <div class="oc-bot"><div class="oc-meta">12 товаров</div><div class="oc-amt">24 500 KGS</div></div>
+                  <div class="oc-act"><span class="oc-act-info">К оплате: 24 500 KGS</span><button class="pnk-btn" onclick="event.stopPropagation();goTo('s11')">Оплатить</button></div>
+                </div>
+
+                <div class="oc oca" onclick="goTo('s11')">
+                  <div class="oc-top">
+                    <div><div class="oc-num">№ 00123398</div><div class="oc-date">5 мая 2026</div></div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;"><span class="bdg b-deliv">✓ Доставлен</span><span class="bdg b-partpay">Частично оплачен</span></div>
+                  </div>
+                  <div class="oc-bot"><div class="oc-meta">8 товаров</div><div class="oc-amt">18 200 KGS</div></div>
+                  <div class="oc-act"><span class="oc-act-info">Доплатить: 9 100 KGS</span><button class="amb-btn" onclick="event.stopPropagation();goTo('s11')">Доплатить</button></div>
+                </div>
+
+                <div class="grp-lbl">В процессе</div>
+                <div class="oc" onclick="goTo('s11')">
+                  <div class="oc-top">
+                    <div><div class="oc-num">№ 00123201</div><div class="oc-date">1 мая 2026</div></div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;"><span class="bdg b-ship">🚛 Отправлен</span><span class="bdg b-partpay">Частично</span></div>
+                  </div>
+                  <div class="oc-bot"><div class="oc-meta">20 товаров</div><div class="oc-amt">45 000 KGS</div></div>
+                </div>
+              </div>
+
+              <!-- Все (hidden by default) -->
+              <div id="t10-all-content" style="display:none;">
+                <div class="oc oca" onclick="goTo('s11')">
+                  <div class="oc-top"><div><div class="oc-num">№ 00123456</div><div class="oc-date">10 мая 2026</div></div><span class="bdg b-wait">⏳ Ожидает оплаты</span></div>
+                  <div class="oc-bot"><div class="oc-meta">12 товаров</div><div class="oc-amt">24 500 KGS</div></div>
+                </div>
+                <div class="oc" onclick="goTo('s11')">
+                  <div class="oc-top"><div><div class="oc-num">№ 00123201</div><div class="oc-date">1 мая 2026</div></div><span class="bdg b-ship">🚛 Отправлен</span></div>
+                  <div class="oc-bot"><div class="oc-meta">20 товаров</div><div class="oc-amt">45 000 KGS</div></div>
+                </div>
+                <div class="oc" onclick="goTo('s11')">
+                  <div class="oc-top"><div><div class="oc-num">№ 00123100</div><div class="oc-date">22 апр 2026</div></div><span class="bdg b-deliv">✓ Закрыт</span></div>
+                  <div class="oc-bot"><div class="oc-meta">15 товаров</div><div class="oc-amt">32 000 KGS</div></div>
+                </div>
+                <div class="oc" onclick="goTo('s11')">
+                  <div class="oc-top"><div><div class="oc-num">№ 00122980</div><div class="oc-date">18 апр 2026</div></div><span class="bdg b-cancel">✗ Отменён</span></div>
+                  <div class="oc-bot"><div class="oc-meta">5 товаров</div><div class="oc-amt">8 400 KGS</div></div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Bottom nav -->
+            <div class="bnav">
+              <div class="bnav-item" onclick="goTo('s4')"><span>🏠</span><span class="bnav-lbl">Главная</span></div>
+              <div class="bnav-item"><span>🛍️</span><span class="bnav-lbl">Каталог</span></div>
+              <div class="bnav-item" style="flex:1;display:flex;flex-direction:column;align-items:center;"><div class="bnav-qr">QR</div><span class="bnav-lbl" style="margin-top:-4px;">QR</span></div>
+              <div class="bnav-item bna"><span>📋</span><span class="bnav-lbl">Заказы</span></div>
+              <div class="bnav-item"><span>👤</span><span class="bnav-lbl">Профиль</span></div>
+            </div>
+          </div>
+
+          <!-- S11: Детали заказа -->
+          <div id="s11" class="screen">
+            <!-- Sticky nav -->
+            <div class="det-nav">
+              <button class="det-back" onclick="goTo('s10')">‹ Мои заказы</button>
+              <div>
+                <div style="font-size:20px;font-weight:800;color:var(--t1);letter-spacing:-.4px;">№ 00123456</div>
+                <div style="font-size:12px;color:var(--t3);margin-top:2px;">10 мая 2026, 09:14</div>
+                <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;">
+                  <span class="bdg b-wait">⏳ Ожидает оплаты</span>
+                  <span class="bdg" style="background:#FFEBEE;color:#C62828;">Не оплачен</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="overflow-y:auto;flex:1;padding:0 0 40px;">
+
+              <!-- Payment block (amber) -->
+              <div style="padding:12px 16px 0;">
+                <div class="pay-blk amber">
+                  <div class="pay-inner">
+                    <div class="pay-warn">⚠️ Оплатите счёт, чтобы началась сборка</div>
+                    <div class="pay-row"><span class="pay-lbl">Сумма заказа</span><span class="pay-val">24 500 KGS</span></div>
+                    <div class="pay-row"><span class="pay-lbl">Оплачено</span><span class="pay-val" style="color:var(--green-ios);">0 KGS</span></div>
+                    <div class="pay-row"><span class="pay-lbl">К оплате</span><span class="pay-val big red">24 500 KGS</span></div>
+                  </div>
+                </div>
+                <button class="btn btn-p" style="margin-bottom:12px;">Оплатить через O!Business</button>
+              </div>
+
+              <!-- Timeline -->
+              <div style="padding:0 16px;margin-bottom:10px;">
+                <div class="section-card">
+                  <div class="section-lbl">Статус заказа</div>
+                  <div style="padding:12px 16px;">
+                    <div class="tl-item">
+                      <div class="tl-left"><div class="tl-dot done">✓</div><div class="tl-line done"></div></div>
+                      <div class="tl-cont"><div class="tl-name">Заказ принят</div><div class="tl-date">10 мая 2026, 09:14</div></div>
+                    </div>
+                    <div class="tl-item">
+                      <div class="tl-left"><div class="tl-dot curr">!</div><div class="tl-line fut"></div></div>
+                      <div class="tl-cont"><div class="tl-name">Ожидает оплаты</div><div class="tl-date">Оплатите для начала сборки</div></div>
+                    </div>
+                    <div class="tl-item">
+                      <div class="tl-left"><div class="tl-dot fut"></div><div class="tl-line fut"></div></div>
+                      <div class="tl-cont"><div class="tl-name fut">В сборке</div></div>
+                    </div>
+                    <div class="tl-item">
+                      <div class="tl-left"><div class="tl-dot fut"></div></div>
+                      <div class="tl-cont"><div class="tl-name fut">Доставка</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Items -->
+              <div style="padding:0 16px;margin-bottom:10px;">
+                <div class="section-card">
+                  <div class="section-lbl">Состав заказа (12 товаров)</div>
+                  <div class="irow">
+                    <div><div class="irow-name">Говядина охлаждённая</div><div class="irow-sub">Мясо · SKU-4821</div></div>
+                    <div><div class="irow-price">6 500 KGS</div><div class="irow-qty">10 кг</div></div>
+                  </div>
+                  <div class="irow">
+                    <div><div class="irow-name">Кока-Кола 1.5л</div><div class="irow-sub">Напитки · SKU-2210</div></div>
+                    <div><div class="irow-price">3 600 KGS</div><div class="irow-qty">30 шт</div></div>
+                  </div>
+                  <div class="irow">
+                    <div><div class="irow-name">Сметана 20%, 400г</div><div class="irow-sub">Молочные · SKU-0931</div></div>
+                    <div><div class="irow-price">4 200 KGS</div><div class="irow-qty">30 шт</div></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;padding:12px 16px;background:#F9F9FB;border-top:1px solid var(--bg);">
+                    <span style="font-size:15px;font-weight:700;color:var(--t1);">Итого</span>
+                    <span style="font-size:17px;font-weight:800;color:var(--t1);">24 500 KGS</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Agent row -->
+              <div style="padding:0 16px;">
+                <div class="section-card">
+                  <div class="section-lbl">Ваш агент</div>
+                  <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;">
+                    <div style="width:44px;height:44px;border-radius:22px;background:linear-gradient(135deg,#5AC8FA,#007AFF);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;flex-shrink:0;">АМ</div>
+                    <div><div style="font-size:15px;font-weight:700;color:var(--t1);">Асель Манаева</div><div style="font-size:12px;color:var(--t2);">Менеджер Forester</div></div>
+                    <button style="margin-left:auto;background:none;border:1.5px solid var(--brd-m);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--t1);">📞</button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div><!-- /screen-area -->
+        <div class="home-bar"></div>
+      </div>
+    </div>
+  </div><!-- /phone-side -->
+
+
+  <!-- ══════════════════════════════════════
+       ТЕХНИЧЕСКАЯ ПАНЕЛЬ
+  ══════════════════════════════════════ -->
+  <div class="tech-side">
+
+    <!-- TP-S1: Обзор потока -->
+    <div id="tp-s1" class="tp-section active">
+      <div class="pe">
+        <div class="pe-lbl">💬 Простыми словами</div>
+        <div class="pe-txt">Клиент открыл приложение O!Business и видит свой главный экран с балансом и сервисами. Никаких запросов к Forester ещё нет — всё нужное уже загружено при входе в приложение.</div>
+      </div>
+      <div class="tp-ey">Точка входа</div>
+      <div class="tp-h1">Главный экран O!Business</div>
+      <div class="tp-sub">Клиент на главном экране приложения. Внешних запросов нет. Нажатие «Личный кабинет Forester» запускает поток авторизации.</div>
+
+      <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;">Карта потока</div>
+      <div class="flow-map">
+        <div class="fm-row">
+          <span class="fm-node active-node" onclick="goTo('s1')">📱 O!Business</span>
+          <span class="fm-arr">→</span>
+          <span class="fm-node" onclick="goTo('s2')">🌲 Проверка ИНН</span>
+        </div>
+        <div style="padding-left:24px;color:var(--t3);font-size:20px;line-height:1;">↓</div>
+        <div class="fm-row" style="padding-left:24px;">
+          <span class="fm-node fm-node-g" onclick="goTo('s3')">✓ Найден → ЛК</span>
+          <span class="fm-node fm-node-o" onclick="goTo('s5')">◎ Не найден → Заявка</span>
+        </div>
+        <div class="fm-row" style="padding-left:24px;">
+          <span class="fm-node fm-node-y" onclick="goTo('s8')">! Нет ИНН</span>
+          <span class="fm-node fm-node-gr" onclick="goTo('s9')">— Недоступен</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TP-S2: Backend flow -->
+    <div id="tp-s2" class="tp-section">
+      <div class="pe">
+        <div class="pe-lbl">💬 Простыми словами</div>
+        <div class="pe-txt">Клиент нажал «Личный кабинет Forester» — и приложение само, без его участия, проверяет есть ли он в базе Forester. Для этого берётся ИНН из профиля O!Business: вводить вручную ничего не нужно.</div>
+      </div>
+      <div class="tp-ey">За кулисами</div>
+      <div class="tp-h1">Что происходит в этот момент</div>
+      <div class="tp-sub">Путь запроса от телефона до базы Forester и обратно.</div>
+
+      <button class="play-btn" onclick="runFlow()">▶&nbsp; Показать поток данных</button>
+
+      <div class="flow" id="flow">
+        <div class="step s-mob" id="st1">
+          <div class="step-l"><div class="step-ico">📱</div><div class="step-wire" id="w1"></div></div>
+          <div class="step-b"><div class="step-card">
+            <div class="step-nm">Mobile O!Business</div>
+            <ul class="step-ul">
+              <li>Клиент нажал «Личный кабинет Forester»</li>
+              <li>Приложение отправляет запрос с <span class="mono-tag">userId</span> на бэкенд</li>
+            </ul>
+          </div></div>
+        </div>
+        <div class="step s-back" id="st2">
+          <div class="step-l"><div class="step-ico">⚙️</div><div class="step-wire" id="w2"></div></div>
+          <div class="step-b"><div class="step-card">
+            <div class="step-nm">O!Business Backend</div>
+            <ul class="step-ul">
+              <li>Получает <span class="mono-tag">userId</span> пользователя</li>
+              <li>Берёт ИНН из профиля O!Business</li>
+              <li>Передаёт запрос в Integration Layer</li>
+            </ul>
+          </div></div>
+        </div>
+        <div class="step s-gw" id="st3">
+          <div class="step-l"><div class="step-ico">🔀</div><div class="step-wire" id="w3"></div></div>
+          <div class="step-b"><div class="step-card">
+            <div class="step-nm">Integration Layer / API Gateway</div>
+            <ul class="step-ul">
+              <li>Маршрутизирует запрос к Forester API</li>
+              <li>Проверяет кэш — если свежий, возвращает сразу</li>
+              <li>Если нет — отправляет дальше (TTL: 5–15 мин)</li>
+            </ul>
+          </div></div>
+        </div>
+        <div class="step s-fapi" id="st4">
+          <div class="step-l"><div class="step-ico">🌐</div><div class="step-wire" id="w4"></div></div>
+          <div class="step-b"><div class="step-card">
+            <div class="step-nm">Forester API</div>
+            <ul class="step-ul">
+              <li>Принимает запрос с ИНН клиента</li>
+              <li>Эндпоинт: <span class="mono-tag">GET /api/v1/clients/by-tin/{inn}</span></li>
+              <li>Передаёт ИНН в систему 1С Forester</li>
+            </ul>
+          </div></div>
+        </div>
+        <div class="step s-1c" id="st5">
+          <div class="step-l"><div class="step-ico">🗄️</div><div class="step-wire" id="w5"></div></div>
+          <div class="step-b"><div class="step-card">
+            <div class="step-nm">Forester / 1С</div>
+            <ul class="step-ul">
+              <li>Ищет ИНН в реестре клиентов</li>
+              <li>Проверяет статус клиента — активен или нет</li>
+              <li>Возвращает результат обратно в Forester API</li>
+            </ul>
+          </div></div>
+        </div>
+        <div class="step s-resp" id="st6">
+          <div class="step-l"><div class="step-ico">↩️</div></div>
+          <div class="step-b"><div class="step-card">
+            <div class="step-nm">Ответ возвращается в O!Business</div>
+            <ul class="step-ul">
+              <li>Forester возвращает один из четырёх статусов</li>
+              <li>O!Business показывает соответствующий экран</li>
+            </ul>
+          </div></div>
+        </div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--t2);margin:20px 0 10px;">Возможные ответы от Forester</div>
+      <div class="rc-grid">
+        <div class="rc rc-g"><div class="rc-code">✓ FOUND_ACTIVE</div><div class="rc-desc">Клиент найден и активен — открываем ЛК</div></div>
+        <div class="rc rc-o"><div class="rc-code">◎ NOT_FOUND</div><div class="rc-desc">ИНН не найден — предлагаем заявку</div></div>
+        <div class="rc rc-y"><div class="rc-code">! MISSING_INN</div><div class="rc-desc">В профиле O!Business нет ИНН</div></div>
+        <div class="rc rc-gr"><div class="rc-code">— TEMP_UNAVAILABLE</div><div class="rc-desc">Сервис Forester временно недоступен</div></div>
+      </div>
+    </div>
+
+    <!-- TP-S3: FOUND_ACTIVE response -->
+    <div id="tp-s3" class="tp-section">
+      <div class="pe">
+        <div class="pe-lbl">💬 Простыми словами</div>
+        <div class="pe-txt">Forester подтвердил: клиент есть в базе и его аккаунт активен. Авторизация прошла автоматически — клиент сразу попадает в личный кабинет без логина и пароля.</div>
+      </div>
+      <div class="tp-ey">Ответ Forester API</div>
+      <div class="tp-h1">Клиент найден и активен</div>
+      <div class="status-pill pill-g">✓ FOUND_ACTIVE · HTTP 200</div>
+
+      <div class="api-badge"><span class="api-m">GET</span><span class="api-p">/api/v1/clients/by-tin/{inn}</span></div>
+
+      <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Response body</div>
+      <div class="code-blk">{<br>
+&nbsp;&nbsp;<span class="ck">"status"</span>: <span class="cv">"FOUND_ACTIVE"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"client"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"inn"</span>: <span class="cv">"12345678901234"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"name"</span>: <span class="cv">"ИП Алматек Иванов"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"isActive"</span>: <span class="cg">true</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"clientId"</span>: <span class="cv">"FOR-CLIENT-00892"</span><br>
+&nbsp;&nbsp;}<br>
+}</div>
+
+      <div class="tp-info-blk">
+        <div class="tp-info-row"><span class="tp-il">Следующий шаг</span><span class="tp-iv g">Открыть ЛК Forester</span></div>
+        <div class="tp-info-row"><span class="tp-il">Сессия кэшируется</span><span class="tp-iv">TTL 5–15 мин</span></div>
+        <div class="tp-info-row"><span class="tp-il">Аутентификация</span><span class="tp-iv">Через ИНН O!Business</span></div>
+      </div>
+    </div>
+
+    <!-- TP-S4: Главный экран ЛК Forester -->
+    <div id="tp-s4" class="tp-section">
+      <div class="pe">
+        <div class="pe-lbl">💬 Простыми словами</div>
+        <div class="pe-txt">Открылся личный кабинет Forester. Одним запросом загружается всё сразу: статус заказов, бонусы, анонсы. Клиент сразу видит, если нужно что-то срочно оплатить.</div>
+      </div>
+      <div class="tp-ey">Загрузка главного экрана</div>
+      <div class="tp-h1">GET /home — агрегированные данные</div>
+      <div class="tp-sub">Один запрос тянет всё нужное для главного экрана</div>
+
+      <div class="status-pill pill-g">● Сессия активна</div>
+
+      <div class="api-badge"><span class="api-m">GET</span><span class="api-p">/api/v1/home</span></div>
+
+      <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Response body</div>
+      <div class="code-blk">{<br>
+&nbsp;&nbsp;<span class="ck">"client"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"id"</span>: <span class="cv">"FOR-CLIENT-00892"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"name"</span>: <span class="cv">"ИП Алматек Иванов"</span><br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<span class="ck">"bonus"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"points"</span>: <span class="cn">0</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"available"</span>: <span class="cgr">false</span><br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<span class="ck">"priorityOrder"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"id"</span>: <span class="cv">"00123456"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"status"</span>: <span class="cv">"AwaitingPayment"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"amountDue"</span>: <span class="cn">24500</span><br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<span class="ck">"announcements"</span>: [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ <span class="ck">"type"</span>: <span class="cv">"sale"</span>, <span class="ck">"discount"</span>: <span class="cn">30</span> },<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ <span class="ck">"type"</span>: <span class="cv">"new"</span> }<br>
+&nbsp;&nbsp;]<br>
+}</div>
+
+      <div class="tp-info-blk">
+        <div class="tp-info-row"><span class="tp-il">Приоритетный заказ</span><span class="tp-iv y">AwaitingPayment → экшн-блок</span></div>
+        <div class="tp-info-row"><span class="tp-il">Бонусы</span><span class="tp-iv">available: false → бейдж «Скоро»</span></div>
+        <div class="tp-info-row"><span class="tp-il">Каталог</span><span class="tp-iv">lazy-loaded при переходе</span></div>
+        <div class="tp-info-row"><span class="tp-il">Кэш TTL</span><span class="tp-iv">2 минуты</span></div>
+      </div>
+    </div>
+
+    <!-- TP-S5: NOT_FOUND -->
+    <div id="tp-s5" class="tp-section">
+      <div class="pe">
+        <div class="pe-lbl">💬 Простыми словами</div>
+        <div class="pe-txt">ИНН клиента не нашли в базе Forester — скорее всего, он ещё не работал с Forester. Предлагаем оставить заявку, чтобы менеджер Forester сам с ним связался и подключил.</div>
+      </div>
+      <div class="tp-ey">Ответ Forester API</div>
+      <div class="tp-h1">Клиент не найден в базе</div>
+      <div class="status-pill pill-o">◎ NOT_FOUND · HTTP 200</div>
+
+      <div class="api-badge"><span class="api-m">GET</span><span class="api-p">/api/v1/clients/by-tin/{inn}</span></div>
+
+      <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Response body</div>
+      <div class="code-blk">{<br>
+&nbsp;&nbsp;<span class="ck">"status"</span>: <span class="cv">"NOT_FOUND"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"client"</span>: <span class="cgr">null</span>,<br>
+&nbsp;&nbsp;<span class="ck">"message"</span>: <span class="cv">"Client with given INN not registered"</span><br>
+}</div>
+
+      <div class="tp-info-blk">
+        <div class="tp-info-row"><span class="tp-il">Следующий шаг</span><span class="tp-iv o">Форма заявки на подключение</span></div>
+        <div class="tp-info-row"><span class="tp-il">Кэшируется?</span><span class="tp-iv">Нет — статус может измениться</span></div>
+        <div class="tp-info-row"><span class="tp-il">Заявка отправляется</span><span class="tp-iv">POST /api/v1/leads</span></div>
+      </div>
+    </div>
+
+    <!-- TP-S6: Форма -->
+    <div id="tp-s6" class="tp-section">
+      <div class="pe">
+        <div class="pe-lbl">💬 Простыми словами</div>
+        <div class="pe-txt">Клиент заполняет заявку на подключение к Forester. ИНН, название ИП и телефон берутся автоматически из O!Business — вводить вручную не нужно. Остаётся только нажать «Отправить».</div>
+      </div>
+      <div class="tp-ey">Запрос к Forester</div>
+      <div class="tp-h1">Отправка заявки на доступ</div>
+      <div class="tp-sub">Данные предзаполнены из профиля O!Business. Клиент может добавить комментарий.</div>
+
+      <div class="api-badge"><span class="api-m post">POST</span><span class="api-p">/api/v1/leads</span></div>
+
+      <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Request body</div>
+      <div class="code-blk">{<br>
+&nbsp;&nbsp;<span class="ck">"inn"</span>: <span class="cv">"12345678901234"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"companyName"</span>: <span class="cv">"ИП Алматек Иванов"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"phone"</span>: <span class="cv">"+996700000000"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"source"</span>: <span class="cv">"o_business_app"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"comment"</span>: <span class="cv">"..."</span><br>
+}</div>
+
+      <div class="tp-info-blk">
+        <div class="tp-info-row"><span class="tp-il">Источник данных</span><span class="tp-iv">Профиль O!Business</span></div>
+        <div class="tp-info-row"><span class="tp-il">Обработчик</span><span class="tp-iv">CRM Forester / менеджер</span></div>
+      </div>
+    </div>
+
+    <!-- TP-S7: Успех -->
+    <div id="tp-s7" class="tp-section">
+      <div class="pe">
+        <div class="pe-lbl">💬 Простыми словами</div>
+        <div class="pe-txt">Заявка успешно отправлена. Менеджер Forester получит уведомление и свяжется с клиентом, чтобы подключить его к системе.</div>
+      </div>
+      <div class="tp-ey">Ответ Forester API</div>
+      <div class="tp-h1">Заявка принята системой</div>
+      <div class="status-pill pill-g">✓ 201 Created</div>
+
+      <div class="api-badge"><span class="api-m post">POST</span><span class="api-p">/api/v1/leads</span></div>
+
+      <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Response body</div>
+      <div class="code-blk">{<br>
+&nbsp;&nbsp;<span class="ck">"leadId"</span>: <span class="cv">"LEAD-2024-04821"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"status"</span>: <span class="cv">"pending"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"assignedTo"</span>: <span class="cv">"manager@forester.kg"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"createdAt"</span>: <span class="cv">"2024-05-28T09:41:00Z"</span><br>
+}</div>
+
+      <div class="tp-info-blk">
+        <div class="tp-info-row"><span class="tp-il">Следующий шаг</span><span class="tp-iv">Менеджер Forester связывается с клиентом</span></div>
+        <div class="tp-info-row"><span class="tp-il">Уведомление клиенту</span><span class="tp-iv">Push + SMS (вне скоупа MVP)</span></div>
+      </div>
+    </div>
+
+    <!-- TP-S8: MISSING_INN -->
+    <div id="tp-s8" class="tp-section">
+      <div class="pe">
+        <div class="pe-lbl">💬 Простыми словами</div>
+        <div class="pe-txt">В профиле O!Business не указан ИНН — без него невозможно проверить клиента в базе Forester. Клиенту нужно сначала добавить ИНН в настройках своего профиля O!Business.</div>
+      </div>
+      <div class="tp-ey">Валидация на стороне O!Business</div>
+      <div class="tp-h1">ИНН отсутствует в профиле</div>
+      <div class="status-pill pill-y">! MISSING_INN · Запрос не отправлен</div>
+      <div class="tp-sub">Ошибка обнаружена до обращения к Forester API. Запрос к <span style="font-family:monospace;font-size:13px;color:var(--t2);">GET /api/v1/clients/by-tin</span> не выполняется.</div>
+
+      <div class="code-blk">{<br>
+&nbsp;&nbsp;<span class="ck">"error"</span>: <span class="cy">"MISSING_INN"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"message"</span>: <span class="cv">"User profile does not contain INN"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"source"</span>: <span class="cv">"o_business_validation"</span><br>
+}</div>
+
+      <div class="tp-info-blk">
+        <div class="tp-info-row"><span class="tp-il">Где возникает</span><span class="tp-iv">O!Business Backend, до запроса к Forester</span></div>
+        <div class="tp-info-row"><span class="tp-il">Решение для клиента</span><span class="tp-iv">Заполнить ИНН в профиле</span></div>
+        <div class="tp-info-row"><span class="tp-il">Запрос к Forester</span><span class="tp-iv y">Не выполнялся</span></div>
+      </div>
+    </div>
+
+    <!-- TP-S9: TEMP_UNAVAILABLE -->
+    <div id="tp-s9" class="tp-section">
+      <div class="pe">
+        <div class="pe-lbl">💬 Простыми словами</div>
+        <div class="pe-txt">Сервер Forester временно не отвечает — это может быть плановое обслуживание или кратковременный сбой. Это не значит, что клиента нет в базе — нужно просто попробовать чуть позже.</div>
+      </div>
+      <div class="tp-ey">Ошибка интеграции</div>
+      <div class="tp-h1">Forester API недоступен</div>
+      <div class="status-pill pill-gr">— TEMP_UNAVAILABLE · HTTP 503</div>
+      <div class="tp-sub">Запрос к Forester отправлен, но сервис не ответил за отведённое время или вернул 5xx.</div>
+
+      <div class="api-badge"><span class="api-m">GET</span><span class="api-p">/api/v1/clients/by-tin/{inn}</span></div>
+
+      <div class="code-blk">{<br>
+&nbsp;&nbsp;<span class="ck">"status"</span>: <span class="cgr">"TEMP_UNAVAILABLE"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"httpCode"</span>: <span class="cn">503</span>,<br>
+&nbsp;&nbsp;<span class="ck">"retryAfter"</span>: <span class="cn">60</span>,<br>
+&nbsp;&nbsp;<span class="ck">"message"</span>: <span class="cv">"Forester service is temporarily unavailable"</span><br>
+}</div>
+
+      <div class="tp-info-blk">
+        <div class="tp-info-row"><span class="tp-il">Timeout gateway</span><span class="tp-iv">3 сек</span></div>
+        <div class="tp-info-row"><span class="tp-il">Retry-логика</span><span class="tp-iv">1 попытка автоматически, потом ошибка</span></div>
+        <div class="tp-info-row"><span class="tp-il">Кэш</span><span class="tp-iv gr">Не используется при 503</span></div>
+        <div class="tp-info-row"><span class="tp-il">Мониторинг</span><span class="tp-iv">Алерт в Datadog / PagerDuty</span></div>
+      </div>
+    </div>
+
+    <!-- TP-S10: Список заказов -->
+    <div id="tp-s10" class="tp-section">
+      <div class="pe">
+        <div class="pe-lbl">💬 Простыми словами</div>
+        <div class="pe-txt">Открылся список заказов. Система автоматически показывает сначала те заказы, которые требуют внимания — например, ожидают оплаты или ещё в пути. Клиент может отфильтровать по статусу или периоду.</div>
+      </div>
+      <div class="tp-ey">Список заказов клиента</div>
+      <div class="tp-h1">GET /orders — фильтрация и пагинация</div>
+      <div class="tp-sub">Загрузка заказов с фильтрами по статусу и периоду.</div>
+
+      <div class="status-pill pill-g">● HTTP 200</div>
+
+      <div class="api-badge"><span class="api-m">GET</span><span class="api-p">/api/v1/orders?clientId={id}&amp;tab=active</span></div>
+
+      <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Response body</div>
+      <div class="code-blk">{<br>
+&nbsp;&nbsp;<span class="ck">"tab"</span>: <span class="cv">"active"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"total"</span>: <span class="cn">3</span>,<br>
+&nbsp;&nbsp;<span class="ck">"items"</span>: [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"id"</span>: <span class="cv">"00123456"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"status"</span>: <span class="cv">"AwaitingPayment"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"invoiceStatus"</span>: <span class="cv">"NotPaid"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"amountDue"</span>: <span class="cn">24500</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"id"</span>: <span class="cv">"00123398"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"status"</span>: <span class="cv">"Delivered"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"invoiceStatus"</span>: <span class="cv">"PartiallyPaid"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"amountDue"</span>: <span class="cn">9100</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"id"</span>: <span class="cv">"00123201"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"status"</span>: <span class="cv">"Shipped"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"invoiceStatus"</span>: <span class="cv">"PartiallyPaid"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">"amountDue"</span>: <span class="cn">0</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;]<br>
+}</div>
+
+      <div class="tp-info-blk">
+        <div class="tp-info-row"><span class="tp-il">tab=active</span><span class="tp-iv">amountDue&gt;0 или незавершённый статус</span></div>
+        <div class="tp-info-row"><span class="tp-il">Фильтр статуса</span><span class="tp-iv">WHERE orderStatus IN (...)</span></div>
+        <div class="tp-info-row"><span class="tp-il">Фильтр периода</span><span class="tp-iv">WHERE createdAt &gt;= ...</span></div>
+        <div class="tp-info-row"><span class="tp-il">Сортировка</span><span class="tp-iv">createdAt DESC</span></div>
+        <div class="tp-info-row"><span class="tp-il">Пагинация</span><span class="tp-iv">limit=20, offset=0</span></div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--t2);margin:16px 0 8px;">Группировка на клиенте</div>
+      <div class="tp-info-blk">
+        <div class="tp-info-row"><span class="tp-il">«Требуют действия»</span><span class="tp-iv y">amountDue &gt; 0</span></div>
+        <div class="tp-info-row"><span class="tp-il">«В процессе»</span><span class="tp-iv">остальные активные</span></div>
+      </div>
+    </div>
+
+    <!-- TP-S11: Детали заказа -->
+    <div id="tp-s11" class="tp-section">
+      <div class="pe">
+        <div class="pe-lbl">💬 Простыми словами</div>
+        <div class="pe-txt">Открылась карточка заказа: видно что входит в состав, сколько оплачено и сколько ещё нужно заплатить. Кнопка «Оплатить» сразу списывает деньги с расчётного счёта в O!Business — переходить в другое приложение не нужно.</div>
+      </div>
+      <div class="tp-ey">Детали заказа + платёж</div>
+      <div class="tp-h1">GET /orders/{id} + платёжный flow</div>
+      <div class="tp-sub">Загрузка полного заказа с таймлайном и запуск оплаты через O!Business.</div>
+
+      <div class="status-pill pill-y">! AwaitingPayment</div>
+
+      <div class="api-badge"><span class="api-m">GET</span><span class="api-p">/api/v1/orders/00123456</span></div>
+
+      <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Response body</div>
+      <div class="code-blk">{<br>
+&nbsp;&nbsp;<span class="ck">"id"</span>: <span class="cv">"00123456"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"status"</span>: <span class="cv">"AwaitingPayment"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"invoiceStatus"</span>: <span class="cv">"NotPaid"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"paymentStatus"</span>: <span class="cv">"NotInitiated"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"totalAmount"</span>: <span class="cn">24500</span>,<br>
+&nbsp;&nbsp;<span class="ck">"paidAmount"</span>: <span class="cn">0</span>,<br>
+&nbsp;&nbsp;<span class="ck">"amountDue"</span>: <span class="cn">24500</span>,<br>
+&nbsp;&nbsp;<span class="ck">"items"</span>: <span class="cgr">[...12 товаров...]</span>,<br>
+&nbsp;&nbsp;<span class="ck">"timeline"</span>: [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ <span class="ck">"step"</span>: <span class="cv">"Created"</span>, <span class="ck">"done"</span>: <span class="cg">true</span>, <span class="ck">"at"</span>: <span class="cv">"2026-05-10T09:14:00Z"</span> },<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ <span class="ck">"step"</span>: <span class="cv">"AwaitingPayment"</span>, <span class="ck">"current"</span>: <span class="cg">true</span> },<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ <span class="ck">"step"</span>: <span class="cv">"Processing"</span>, <span class="ck">"done"</span>: <span class="cgr">false</span> },<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ <span class="ck">"step"</span>: <span class="cv">"Delivery"</span>, <span class="ck">"done"</span>: <span class="cgr">false</span> }<br>
+&nbsp;&nbsp;]<br>
+}</div>
+
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--t2);margin:16px 0 8px;">Платёжный flow</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:10px;line-height:1.6;">Кнопка «Оплатить через O!Business» →</div>
+      <div class="api-badge"><span class="api-m post">POST</span><span class="api-p">/api/v1/payments</span></div>
+      <div class="code-blk">{<br>
+&nbsp;&nbsp;<span class="ck">"orderId"</span>: <span class="cv">"00123456"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"amount"</span>: <span class="cn">24500</span>,<br>
+&nbsp;&nbsp;<span class="ck">"accountId"</span>: <span class="cv">"KGS0012"</span>,<br>
+&nbsp;&nbsp;<span class="ck">"source"</span>: <span class="cv">"o_business"</span><br>
+}</div>
+
+      <div class="tp-info-blk">
+        <div class="tp-info-row"><span class="tp-il">Авторизация оплаты</span><span class="tp-iv">На стороне O!Business</span></div>
+        <div class="tp-info-row"><span class="tp-il">Webhook URL</span><span class="tp-iv">POST /api/v1/webhooks/payment</span></div>
+        <div class="tp-info-row"><span class="tp-il">После оплаты</span><span class="tp-iv g">InvoiceStatus → Paid, OrderStatus → Processing</span></div>
+        <div class="tp-info-row"><span class="tp-il">Инвалидация кэша</span><span class="tp-iv">home + orders list</span></div>
+      </div>
+    </div>
+
+  </div><!-- /tech-side -->
+</div><!-- /page-wrap -->
+
+<script>
+  const STEPS = ['st1','st2','st3','st4','st5','st6'];
+  const WIRES = ['w1','w2','w3','w4','w5'];
+  const D = 700;
+
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelector('.screen-area').scrollTop = 0;
+
+    document.querySelectorAll('.tp-section').forEach(s => s.classList.remove('active'));
+    const tp = document.getElementById('tp-' + id);
+    if (tp) tp.classList.add('active');
+  }
+
+  function reset() {
+    STEPS.forEach(id => document.getElementById(id).classList.remove('highlight','done'));
+    WIRES.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('flowing'); });
+  }
+
+  function runFlow() {
+    reset();
+    STEPS.forEach((sid, i) => {
+      setTimeout(() => {
+        if (i > 0) {
+          document.getElementById(STEPS[i-1]).classList.remove('highlight');
+          document.getElementById(STEPS[i-1]).classList.add('done');
+        }
+        if (i > 0 && WIRES[i-1]) {
+          const w = document.getElementById(WIRES[i-1]);
+          if (w) { w.classList.remove('flowing'); void w.offsetWidth; w.classList.add('flowing'); }
+        }
+        document.getElementById(sid).classList.add('highlight');
+        if (i === STEPS.length - 1) {
+          setTimeout(() => {
+            document.getElementById(sid).classList.remove('highlight');
+            document.getElementById(sid).classList.add('done');
+          }, D);
+        }
+      }, i * D);
+    });
+  }
+
+  function switchTab10(tab) {
+    document.getElementById('t10-act').classList.toggle('ta', tab === 'act');
+    document.getElementById('t10-all').classList.toggle('ta', tab === 'all');
+    document.getElementById('t10-act-content').style.display = tab === 'act' ? 'block' : 'none';
+    document.getElementById('t10-all-content').style.display = tab === 'all' ? 'block' : 'none';
+  }
+</script>
+</body>
+</html>
